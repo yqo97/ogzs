@@ -1,0 +1,26 @@
+name: sync-index
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/sync-index.yml'
+permissions:
+  contents: write
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: fetch and commit
+        env:
+          SRC: https://aka.doubaocdn.com/s/1qR0PhoUhQ
+        run: |
+          set -e
+          curl -sSL "$SRC" -o index.html
+          ls -l index.html
+          grep -c 'jp25' index.html || true
+          git config user.name 'sync-bot'
+          git config user.email 'sync-bot@users.noreply.github.com'
+          git add index.html
+          git commit -m '新增「口腔解剖生理学」一栏：25条名词解释' || echo 'no change'
+          git push
